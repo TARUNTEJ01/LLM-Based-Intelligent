@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Dashboard - AI Tutor</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="js/api.js"></script>
+</head>
+
+<body>
+
+    <div class="navbar">
+        <h2>🤖 AI Intelligent Tutor</h2>
+        <button onclick="logout()" style="background: rgba(239, 68, 68, 0.2); border-color: rgba(239, 68, 68, 0.5); color: #fca5a5;">Logout</button>
+    </div>
+
+    <div class="container">
+
+        <h1>Welcome, <span id="studentName">Student</span> 👋</h1>
+        <p id="educationLevel">Education Level: B.Tech</p>
+
+        <div class="cards">
+
+            <div class="card">
+                <h3>📚 Learn</h3>
+                <p>Learn new concepts with interactive AI guidance.</p>
+                <button onclick="openTutor()">
+                    Start Learning
+                </button>
+            </div>
+
+            <div class="card">
+                <h3>📝 AI Quiz</h3>
+                <p>Test your knowledge with AI-generated quizzes.</p>
+                <button onclick="takeQuiz()" style="background: #10b981;">
+                    Take Quiz
+                </button>
+            </div>
+
+            <div class="card">
+                <h3>🤖 AI Tutor</h3>
+                <p>Ask questions and get step-by-step explanations.</p>
+                <button onclick="openTutor()">
+                    Ask AI Tutor
+                </button>
+            </div>
+
+        </div>
+
+        <div class="progress-section">
+            <h2>📊 My Learning Progress</h2>
+
+            <div class="progress-item">
+                <span>Java</span>
+                <div class="progress-bar">
+                    <div class="progress java" id="prog_java" style="width: 70%;"></div>
+                </div>
+                <span id="pct_java">70%</span>
+            </div>
+
+            <div class="progress-item">
+                <span>Python</span>
+                <div class="progress-bar">
+                    <div class="progress python" id="prog_python" style="width: 65%;"></div>
+                </div>
+                <span id="pct_python">65%</span>
+            </div>
+
+            <div class="progress-item">
+                <span>DBMS</span>
+                <div class="progress-bar">
+                    <div class="progress dbms" id="prog_dbms" style="width: 60%;"></div>
+                </div>
+                <span id="pct_dbms">60%</span>
+            </div>
+
+            <div class="progress-item">
+                <span>Algorithms</span>
+                <div class="progress-bar">
+                    <div class="progress algorithms" id="prog_algorithms" style="width: 40%;"></div>
+                </div>
+                <span id="pct_algorithms">40%</span>
+            </div>
+
+            <div class="progress-item">
+                <span>Web Dev</span>
+                <div class="progress-bar">
+                    <div class="progress" id="prog_web" style="width: 50%; background: linear-gradient(90deg, #06b6d4, #38bdf8);"></div>
+                </div>
+                <span id="pct_web">50%</span>
+            </div>
+        </div>
+
+        <div class="recommendation">
+            <h2>🤖 AI Recommendation</h2>
+            <p id="recommendationText">
+                Based on your recent learning activity, we recommend practicing <strong>Algorithms</strong> (Recursion and Sorting) and testing your knowledge with an <strong>AI Quiz</strong>!
+            </p>
+        </div>
+
+    </div>
+
+    <script>
+        // Inline API helper ensuring apiRequest is always defined
+        if (typeof apiRequest !== "function") {
+            var CACHED_API_BASE = null;
+            async function getApiBase() {
+                if (CACHED_API_BASE) return CACHED_API_BASE;
+                var candidates = [];
+                if (window.location.origin && window.location.origin.startsWith("http")) {
+                    candidates.push(window.location.origin);
+                }
+                candidates.push("http://127.0.0.1:8000", "http://127.0.0.1:8001", "http://127.0.0.1:8002", "http://127.0.0.1:8003", "http://localhost:8000");
+                for (var i = 0; i < candidates.length; i++) {
+                    try {
+                        var ctrl = new AbortController();
+                        var tid = setTimeout(() => ctrl.abort(), 1000);
+                        var r = await fetch(candidates[i] + "/health", { signal: ctrl.signal });
+                        clearTimeout(tid);
+                        if (r.ok) { CACHED_API_BASE = candidates[i]; return candidates[i]; }
+                    } catch (e) {}
+                }
+                return window.location.origin.startsWith("http") ? window.location.origin : "http://127.0.0.1:8000";
+            }
+
+            async function apiRequest(endpoint, method, body) {
+                if (!method) method = "GET";
+                var base = await getApiBase();
+                var opts = { method: method, headers: { "Content-Type": "application/json" } };
+                if (body) opts.body = JSON.stringify(body);
+                var r = await fetch(base + endpoint, opts);
+                var d = await r.json();
+                return { ok: r.ok, status: r.status, data: d };
+            }
+        }
+
+        const studentName = localStorage.getItem("studentName") || "Student";
+        const educationLevel = localStorage.getItem("educationLevel") || "B.Tech";
+        const studentId = parseInt(localStorage.getItem("studentId")) || 1;
+
+        document.getElementById("studentName").textContent = studentName;
+        document.getElementById("educationLevel").textContent = "Education Level: " + educationLevel;
+
+        async function loadProgress() {
+            try {
+                const res = await apiRequest(`/quiz/progress/${studentId}`);
+                if (res.ok && res.data.topics) {
+                    const topics = res.data.topics;
+                    
+                    if (topics["Java"] !== undefined) {
+                        document.getElementById("prog_java").style.width = `${topics["Java"]}%`;
+                        document.getElementById("pct_java").textContent = `${topics["Java"]}%`;
+                    }
+                    if (topics["Python"] !== undefined) {
+                        document.getElementById("prog_python").style.width = `${topics["Python"]}%`;
+                        document.getElementById("pct_python").textContent = `${topics["Python"]}%`;
+                    }
+                    if (topics["DBMS"] !== undefined) {
+                        document.getElementById("prog_dbms").style.width = `${topics["DBMS"]}%`;
+                        document.getElementById("pct_dbms").textContent = `${topics["DBMS"]}%`;
+                    }
+                    if (topics["Algorithms"] !== undefined) {
+                        document.getElementById("prog_algorithms").style.width = `${topics["Algorithms"]}%`;
+                        document.getElementById("pct_algorithms").textContent = `${topics["Algorithms"]}%`;
+                    }
+                    if (topics["Web Development"] !== undefined) {
+                        document.getElementById("prog_web").style.width = `${topics["Web Development"]}%`;
+                        document.getElementById("pct_web").textContent = `${topics["Web Development"]}%`;
+                    }
+
+                    // Find lowest score topic for dynamic AI recommendation
+                    let lowestTopic = "Algorithms";
+                    let lowestScore = 100;
+                    for (const [top, score] of Object.entries(topics)) {
+                        if (score < lowestScore) {
+                            lowestScore = score;
+                            lowestTopic = top;
+                        }
+                    }
+                    document.getElementById("recommendationText").innerHTML = 
+                        `Your <strong>${lowestTopic}</strong> performance is currently at <strong>${lowestScore}%</strong>. We recommend asking your AI Tutor for targeted practice and taking an AI Quiz on <strong>${lowestTopic}</strong>!`;
+                }
+            } catch (err) {
+                console.log("Using default progress values:", err);
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            window.location.href = "login.html";
+        }
+
+        function openTutor() {
+            window.location.href = "tutor.html";
+        }
+
+        function takeQuiz() {
+            window.location.href = "quiz.html";
+        }
+
+        window.addEventListener("DOMContentLoaded", loadProgress);
+    </script>
+
+</body>
+
+</html>

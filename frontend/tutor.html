@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AI Tutor</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <div class="navbar">
+        <h2>🤖 AI Intelligent Tutor</h2>
+
+        <button onclick="goDashboard()">
+            Dashboard
+        </button>
+    </div>
+
+
+    <div class="tutor-container">
+
+        <h1>🤖 Ask Your AI Tutor</h1>
+
+        <p>
+            Ask any question about your subject.
+            The AI tutor will explain it in simple language.
+        </p>
+
+
+        <div class="question-box">
+
+            <label for="question">
+                Your Question
+            </label>
+
+            <textarea
+                id="question"
+                placeholder="Example: Explain inheritance in Java..."
+            ></textarea>
+
+
+            <label for="educationLevel">
+                Education Level
+            </label>
+
+            <select id="educationLevel">
+
+                <option value="B.Tech">
+                    B.Tech
+                </option>
+
+                <option value="B.Sc">
+                    B.Sc
+                </option>
+
+                <option value="Intermediate">
+                    Intermediate
+                </option>
+
+            </select>
+
+
+            <button
+                class="ask-button"
+                onclick="askTutor()"
+                id="askButton"
+            >
+                🤖 Ask AI Tutor
+            </button>
+
+        </div>
+
+
+        <div
+            id="loading"
+            class="loading"
+            style="display:none;"
+        >
+            🤔 AI Tutor is thinking...
+        </div>
+
+
+        <div
+            id="answerBox"
+            class="answer-box"
+            style="display:none;"
+        >
+
+            <h2>💡 AI Tutor Answer</h2>
+
+            <div id="answer"></div>
+
+        </div>
+
+    </div>
+
+
+<script>
+
+async function askTutor() {
+
+    const question =
+        document.getElementById("question").value.trim();
+
+    const educationLevel =
+        document.getElementById("educationLevel").value;
+
+    const answerBox =
+        document.getElementById("answerBox");
+
+    const answer =
+        document.getElementById("answer");
+
+    const loading =
+        document.getElementById("loading");
+
+    const askButton =
+        document.getElementById("askButton");
+
+
+    if (!question) {
+
+        alert("Please enter your question.");
+
+        return;
+    }
+
+
+    loading.style.display = "block";
+
+    answerBox.style.display = "none";
+
+    askButton.disabled = true;
+
+
+    const API_BASE = window.location.origin.includes("http") ? window.location.origin : "http://127.0.0.1:8000";
+
+    try {
+
+        const response = await fetch(
+            `${API_BASE}/tutor/ask`,
+            {
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+
+                    question: question,
+
+                    education_level:
+                        educationLevel
+
+                })
+            }
+        );
+
+
+        const data = await response.json();
+
+
+        if (!response.ok) {
+
+            throw new Error(
+                data.detail || "Something went wrong."
+            );
+
+        }
+
+
+        answer.textContent = data.answer;
+
+        answerBox.style.display = "block";
+
+    }
+
+    catch (error) {
+
+        answer.textContent =
+            "Error: " + error.message;
+
+        answerBox.style.display = "block";
+
+    }
+
+    finally {
+
+        loading.style.display = "none";
+
+        askButton.disabled = false;
+
+    }
+
+}
+
+
+function goDashboard() {
+    window.location.href = "dashboard.html";
+}
+
+window.addEventListener("DOMContentLoaded", () => {
+    const savedLevel = localStorage.getItem("educationLevel");
+    if (savedLevel) {
+        const select = document.getElementById("educationLevel");
+        for (let i = 0; i < select.options.length; i++) {
+            if (select.options[i].value === savedLevel) {
+                select.selectedIndex = i;
+                break;
+            }
+        }
+    }
+});
+</script>
+
+</body>
+
+</html>

@@ -1,0 +1,25 @@
+# ==========================================
+# COMMANDS TO RUN THE PROJECT MANUALLY
+# ==========================================
+
+# 1. Open Terminal and Go to Project Directory
+cd "c:\Users\Subbbu\OneDrive\เอกสาร\Desktop\LLM Based Intelligent Tutoring System"
+
+# 2. Activate Virtual Environment (Windows PowerShell)
+.\venv\Scripts\Activate.ps1
+
+# (OR if using Command Prompt CMD)
+# .\venv\Scripts\activate.bat
+
+# 3. Start Backend Server (Uvicorn / FastAPI)
+uvicorn backend.main:app --reload --host 127.0.0.1 --port 8000
+
+# 4. Open in Web Browser
+# Open this URL in Chrome / Edge / Firefox:
+# http://127.0.0.1:8000
+
+# ==========================================
+# (ALTERNATIVE) RUN IN ONE SINGLE COMMAND:
+# ==========================================
+# python run.py
+
